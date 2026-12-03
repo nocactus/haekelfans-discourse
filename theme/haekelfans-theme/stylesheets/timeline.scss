@@ -885,6 +885,37 @@
     }
   }
 
+  &__emoji.btn {
+    flex: none;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    width: 34px;
+    height: 34px;
+    min-width: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .d-icon {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      color: var(--hf-muted);
+    }
+
+    &:hover,
+    &:focus-visible,
+    &.-expanded {
+      background: var(--hf-accent-soft);
+
+      .d-icon {
+        color: var(--hf-accent);
+      }
+    }
+  }
+
   &__send {
     flex: none;
     background: var(--hf-accent-soft);

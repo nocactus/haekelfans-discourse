@@ -186,6 +186,9 @@ acceptance("Häkelfans | timeline", function (needs) {
       .dom(`${card} .hf-post-card__text`)
       .doesNotIncludeText(":ghost:", "geen ruwe shortcode zichtbaar");
     assert.dom(`${card} .hf-comment-box textarea`).exists();
+    assert
+      .dom(`${card} .hf-comment-box__emoji svg.d-icon`)
+      .exists("emoji-knop in het reactieveld");
     assert.dom(`${card} .hf-view-all`).includesText("3");
     assert.dom(`${card} .hf-post-card__gallery img`).exists();
     assert
