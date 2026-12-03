@@ -7,10 +7,9 @@ import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import icon from "discourse/helpers/d-icon";
 import { ajax } from "discourse/lib/ajax";
-import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import { generateTitle } from "../../lib/hf-composer";
-import { hfAvatarUrl } from "../../lib/hf-format";
+import { hfAvatarUrl, hfErrorMessage } from "../../lib/hf-format";
 
 const DRAFT_KEY = "new_topic";
 
@@ -171,7 +170,7 @@ export default class HfComposer extends Component {
         });
         this.uploads = [...this.uploads, upload];
       } catch (e) {
-        this.error = extractError(
+        this.error = hfErrorMessage(
           e,
           i18n(themePrefix("hf.composer.error_generic"))
         );
@@ -227,7 +226,7 @@ export default class HfComposer extends Component {
       }).catch(() => {});
       this.router.refresh();
     } catch (e) {
-      this.error = extractError(
+      this.error = hfErrorMessage(
         e,
         i18n(themePrefix("hf.composer.error_generic"))
       );
