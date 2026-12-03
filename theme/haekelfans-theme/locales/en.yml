@@ -40,6 +40,9 @@ en:
       one: "%{count} comment"
       other: "%{count} comments"
     comment_placeholder: "Write a comment…"
+    comment_too_short:
+      one: "Your reaction is too short. Please write at least %{count} character."
+      other: "Your reaction is too short. Please write at least %{count} characters."
     answer: "Reply"
     composer:
       placeholder: "Tell us about your project…"

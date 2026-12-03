@@ -8,17 +8,20 @@ import { modifier } from "ember-modifier";
 import EmojiPicker from "discourse/components/emoji-picker";
 import icon from "discourse/helpers/d-icon";
 import { ajax } from "discourse/lib/ajax";
+import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import { hfAvatarUrl } from "../../lib/hf-format";
 
 export default class HfCommentBox extends Component {
   @service currentUser;
+  @service siteSettings;
 
   @tracked value = "";
   @tracked busy = false;
   @tracked error = null;
 
   textarea = null;
+  pendingCaret = null;
 
   registerTextarea = modifier((element) => {
     this.textarea = element;
@@ -40,6 +43,7 @@ export default class HfCommentBox extends Component {
   @action
   updateValue(event) {
     this.value = event.target.value;
+    this.error = null;
   }
 
   @action
@@ -55,7 +59,20 @@ export default class HfCommentBox extends Component {
     const lead = before && !/\s$/.test(before) ? " " : "";
     const trail = after.startsWith(" ") ? "" : " ";
     this.value = `${before}${lead}${text}${trail}${after}`;
-    const caret = before.length + lead.length + text.length + trail.length;
+    this.error = null;
+    this.pendingCaret =
+      before.length + lead.length + text.length + trail.length;
+  }
+
+  // Het menu zet bij sluiten de focus terug op de emoji-knop; pas daarna
+  // de cursor terug in het tekstveld zetten.
+  @action
+  focusAfterPicker() {
+    const caret = this.pendingCaret;
+    this.pendingCaret = null;
+    if (caret === null) {
+      return;
+    }
     schedule("afterRender", () => {
       if (this.textarea) {
         this.textarea.focus();
@@ -69,6 +86,11 @@ export default class HfCommentBox extends Component {
     event?.preventDefault();
     const raw = this.value.trim();
     if (!raw || this.busy) {
+      return;
+    }
+    const min = this.siteSettings.min_post_length ?? 0;
+    if (raw.length < min) {
+      this.error = i18n(themePrefix("hf.comment_too_short"), { count: min });
       return;
     }
     this.busy = true;
@@ -86,8 +108,10 @@ export default class HfCommentBox extends Component {
       this.value = "";
       this.args.onPosted?.(post);
     } catch (e) {
-      this.error = i18n(themePrefix("hf.composer.error_generic"));
-      throw e;
+      this.error = extractError(
+        e,
+        i18n(themePrefix("hf.composer.error_generic"))
+      );
     } finally {
       this.busy = false;
     }
@@ -123,6 +147,7 @@ export default class HfCommentBox extends Component {
           @btnClass="hf-comment-box__emoji btn-transparent"
           @context="topic"
           @disabled={{this.busy}}
+          @onClose={{this.focusAfterPicker}}
         />
         <button
           type="submit"
@@ -132,7 +157,7 @@ export default class HfCommentBox extends Component {
         >{{icon "paper-plane"}}</button>
       </div>
       {{#if this.error}}
-        <p class="hf-comment-box__error">{{this.error}}</p>
+        <p class="hf-comment-box__error" role="alert">{{this.error}}</p>
       {{/if}}
     </form>
   </template>

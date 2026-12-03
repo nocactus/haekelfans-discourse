@@ -295,6 +295,38 @@ acceptance("Häkelfans | timeline", function (needs) {
     assert.dom(".hf-composer__collapsed").exists("composer klapt weer dicht");
   });
 
+  test("reactieveld legt uit waarom verzenden mislukt", async function (assert) {
+    let posted = 0;
+    pretenderServer.post("/posts.json", () => {
+      posted++;
+      return pretenderHelper.response(422, {
+        errors: ["Serverfout voor de test"],
+      });
+    });
+
+    await visit("/latest");
+    const box = ".hf-post-card:nth-of-type(1) .hf-comment-box";
+    const min = getOwner(this).lookup("service:site-settings").min_post_length;
+
+    await fillIn(`${box} textarea`, "x".repeat(min - 1));
+    await click(`${box} .hf-comment-box__send`);
+    assert.strictEqual(posted, 0, "te korte tekst gaat niet naar de server");
+    assert
+      .dom(`${box} .hf-comment-box__error`)
+      .hasText(i18n(themePrefix("hf.comment_too_short"), { count: min }));
+
+    await fillIn(`${box} textarea`, "x".repeat(min + 5));
+    assert
+      .dom(`${box} .hf-comment-box__error`)
+      .doesNotExist("melding verdwijnt bij typen");
+
+    await click(`${box} .hf-comment-box__send`);
+    assert.strictEqual(posted, 1);
+    assert
+      .dom(`${box} .hf-comment-box__error`)
+      .hasText("Serverfout voor de test", "servermelding wordt getoond");
+  });
+
   test("bel opent meldingenmenu, avatar het profielmenu", async function (assert) {
     await visit("/latest");
     await click(".hf-bell button");

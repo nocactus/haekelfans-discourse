@@ -7,6 +7,7 @@ import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import icon from "discourse/helpers/d-icon";
 import { ajax } from "discourse/lib/ajax";
+import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 import { generateTitle } from "../../lib/hf-composer";
 import { hfAvatarUrl } from "../../lib/hf-format";
@@ -169,8 +170,11 @@ export default class HfComposer extends Component {
           contentType: false,
         });
         this.uploads = [...this.uploads, upload];
-      } catch {
-        this.error = i18n(themePrefix("hf.composer.error_generic"));
+      } catch (e) {
+        this.error = extractError(
+          e,
+          i18n(themePrefix("hf.composer.error_generic"))
+        );
       } finally {
         this.busy = false;
       }
@@ -223,8 +227,10 @@ export default class HfComposer extends Component {
       }).catch(() => {});
       this.router.refresh();
     } catch (e) {
-      this.error = i18n(themePrefix("hf.composer.error_generic"));
-      throw e;
+      this.error = extractError(
+        e,
+        i18n(themePrefix("hf.composer.error_generic"))
+      );
     } finally {
       this.busy = false;
     }
