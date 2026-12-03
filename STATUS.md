@@ -1,8 +1,8 @@
 # Status: hf-discourse-theme
 
 Status: actief
-Bijgewerkt: 2026-11-27
-Volgende stap: geen openstaande taak; na de volgende deploy de CI-run in nocactus/haekelfans-theme (Actions) bekijken
+Bijgewerkt: 2026-12-03
+Volgende stap: Timo test de emoji-knop in het reactieveld op een telefoon (smal venster lukte niet in Chrome)
 
 <!--
 Status-waarden: actief | geparkeerd | afgerond
@@ -11,14 +11,16 @@ De drie regels hierboven worden door dev-overzicht.sh uitgelezen. Houd het forma
 
 ## Waar staat het
 
-- Theme v1.7.4 staat live op club.haekelfans.de ("Controleren op updates" gedaan op `53e0397`). De deploy-repo nocactus/haekelfans-theme staat inmiddels op `a5b057a`; daarna zijn alleen de CI-workflow en tests veranderd, dus het bijwerken in de admin hoeft niet meteen.
+- Theme v1.7.7 staat live op club.haekelfans.de (deploy-repo nocactus/haekelfans-theme op `d006b44`, ook zo bijgewerkt in de admin).
+- Het reactieveld (`HfCommentBox`) heeft een emoji-knop: de emoji-kiezer van Discourse (`discourse/components/emoji-picker`). Gekozen emoji komen als echt teken in het veld (😃, 👋🏻), via de omgedraaide `replacements` uit `pretty-text/emoji/data` (`lib/hf-emoji.js`). De server zet tekens bij het opslaan om naar emoji-afbeeldingen. Eigen forum-emoji hebben geen teken en blijven `:code:`.
+- Foutmeldingen bij plaatsen: een te korte reactie (onder `min_post_length`, live 3) krijgt een eigen melding zonder serververzoek. Andere fouten tonen de melding van de server zonder voorvoegsel (`hfErrorMessage` in `hf-format.js`), ook in de composer. De melding staat onder het tekstveld.
 - Plugin ongewijzigd sinds 1.1.1.
 - Avatar en naam van de schrijver (tijdlijnkaart, topicweergave, berichtmodal, reacties) zijn links naar `/u/{gebruikersnaam}` met `data-user-card`: een klik opent de gebruikerskaart van Discourse, Cmd/Ctrl-klik het profiel in een nieuw tabblad.
 - Emoji in de tekst van tijdlijnkaarten worden als afbeelding getoond (core `escapedExcerpt`).
 - Titel en tekstveld van de composer (nieuw bericht op de tijdlijn) lopen over de volle breedte; het tekstveld is minimaal 8em hoog.
 - De regel met likers en de knoppen "Gefällt mir"/"Reaktion" (`HfSocialActions`) staan op de tijdlijnkaart, in de berichtmodal en op de topic-pagina. Bij een directe link haalt het theme de likers op via core `/post_action_users.json`.
 - Inklapbare blokken (`[details="Titel"] … [/details]`) werken (door Timo gecontroleerd met een echt testbericht): de core-plugin Details staat aan. Het theme geeft ze een eigen opmaak (kader, roze pijltje, vette titel) in berichttekst, kaarttekst, reacties en de composer-preview (`timeline.scss`).
-- Theme-tests draaien automatisch via GitHub Actions in de deploy-repo, bij elke push naar `main` en handmatig via "Run workflow" (`theme/haekelfans-theme/.github/workflows/discourse-theme.yml`, standaard theme-CI van Discourse, nieuwste Discourse-versie). Laatste run: 22/22 geslaagd.
+- Theme-tests draaien automatisch via GitHub Actions in de deploy-repo, bij elke push naar `main` en handmatig via "Run workflow" (`theme/haekelfans-theme/.github/workflows/discourse-theme.yml`, standaard theme-CI van Discourse, nieuwste Discourse-versie). Laatste run: 26/26 geslaagd.
 - Topics die via een directe link in de geneste weergave van Discourse openen, tonen alleen onze kaart; de rest van `.nested-view` is via CSS verborgen.
 
 ## Open beslissingen
@@ -32,11 +34,14 @@ De drie regels hierboven worden door dev-overzicht.sh uitgelezen. Houd het forma
 - CI draait de tests als Engelse gebruiker. Verwachte teksten in tests uit het vertaalbestand halen (`i18n(themePrefix(...))`), niet vast in het Duits.
 - De verberg-regel in `topic.scss` hangt af van de DOM-structuur van Discourse' geneste weergave: onze Glimmer-connector staat als `div.hf-topic-view` direct onder `.nested-view`, zonder wrapper. De test "gedeeld concept, geneste weergave" controleert die structuur nu bij elke CI-run.
 - Discourse core geeft `input[type="text"]` en `textarea` een vaste breedte (specificiteit 0,1,1). Eigen regels voor invoervelden hebben daarom minstens twee classes nodig (zie `.hf-composer__form .hf-composer__title` in `timeline.scss`).
+- `extractError` van Discourse zet „An error occurred:" (Duits: „Ein Fehler ist aufgetreten:") voor de servermelding; daarom gebruikt het theme `hfErrorMessage`.
+- De voorbeeldweergave in de browser (`cook` in `discourse/lib/text`) zet emoji-tekens niet om naar afbeeldingen; alleen de server doet dat bij het opslaan. In de composer-preview kan een teken er dus anders uitzien dan in het geplaatste bericht.
 - De gebruikerskaart staat in een float-kit-menu (`.fk-d-menu[data-identifier="usercard"]`, z-index 701 op desktop). `timeline.scss` hoogt dat op naar 9150 zolang de berichtmodal open is (alleen `desktop-view`). Na een Discourse-upgrade even controleren of de kaart in de modal nog bovenop staat.
 
 ## Log
 
 <!-- Nieuwste bovenaan, één regel per sessie. -->
+- 2026-12-03: v1.7.5 (PR #32): emoji-knop in het reactieveld. "Hi" plaatsen mislukte met een algemene melding (te kort, minimum 3 tekens); v1.7.6 (PR #33) gaf een duidelijke melding onder het veld en zette de cursor terug na het kiezen. De CI-run van v1.7.6 faalde op het voorvoegsel van `extractError`; v1.7.7 (PR #34) toont de servermelding zelf en voegt het emoji-teken in i.p.v. `:code:`. Alle drie live; CI 26/26. Gecontroleerd in Chrome op desktop (kiezer, teken, cursor, melding). Smal venster lukte weer niet; Timo test op een telefoon.
 - 2026-11-27: Timo controleerde [details] met een echt bericht: werkt. Theme-tests draaien nu via GitHub Actions (PR #29). De eerste run gaf 19/22. De drie fouten zaten in de tests (Engelse taal in CI, /latest-redirect, theme-CSS niet geladen in tests); gerepareerd in PR #30, nu 22/22.
 - 2026-11-26: v1.7.4 (PR #27): Timo zette de core-plugin Details aan; het inklapbare blok kreeg Häkelfans-opmaak. Live; gecontroleerd in Chrome (desktop, ingevoegd blok in berichttekst en reactie, open en dicht). Nog niet gezien: een echt bericht met [details] op de tijdlijnkaart.
 - 2026-11-26: v1.7.3 (PR #25): de like-regel en de knoppen ontbraken bij een directe link (en in de modal); nu een gedeeld component. Live; gecontroleerd in Chrome (desktop: deeplink, modal, Reaktion-focus). Het smalle venster lukte niet (de breedte veranderde niet). [details] werkte niet omdat de core-plugin Details uitstaat; Timo zet die zelf aan.
