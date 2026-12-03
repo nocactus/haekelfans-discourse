@@ -40,6 +40,9 @@ de:
       one: "%{count} Reaktion"
       other: "%{count} Reaktionen"
     comment_placeholder: "Schreib eine Reaktion…"
+    comment_too_short:
+      one: "Deine Reaktion ist zu kurz. Bitte schreib mindestens %{count} Zeichen."
+      other: "Deine Reaktion ist zu kurz. Bitte schreib mindestens %{count} Zeichen."
     answer: "Antworten"
     composer:
       placeholder: "Erzähl uns von deinem Projekt…"

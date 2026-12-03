@@ -850,6 +850,7 @@
 
 .hf-comment-box {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
   margin: 0.8em 0 0.2em;
@@ -937,9 +938,10 @@
   }
 
   &__error {
+    flex-basis: 100%;
     color: var(--danger, #c62828);
     font-size: 0.8em;
-    margin: 0.3em 0 0;
+    margin: -2px 0 0 39px; // onder het tekstveld, naast de avatar
   }
 }
 
