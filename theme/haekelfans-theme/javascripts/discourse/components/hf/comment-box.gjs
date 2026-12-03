@@ -8,9 +8,9 @@ import { modifier } from "ember-modifier";
 import EmojiPicker from "discourse/components/emoji-picker";
 import icon from "discourse/helpers/d-icon";
 import { ajax } from "discourse/lib/ajax";
-import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
-import { hfAvatarUrl } from "../../lib/hf-format";
+import { hfEmojiChar } from "../../lib/hf-emoji";
+import { hfAvatarUrl, hfErrorMessage } from "../../lib/hf-format";
 
 export default class HfCommentBox extends Component {
   @service currentUser;
@@ -49,19 +49,23 @@ export default class HfCommentBox extends Component {
   @action
   insertEmoji(code) {
     const el = this.textarea;
-    const text = `:${code}:`;
     const start = el?.selectionStart ?? this.value.length;
     const end = el?.selectionEnd ?? this.value.length;
     const before = this.value.slice(0, start);
     const after = this.value.slice(end);
-    // Spatie ervoor als de emoji direct achter een woord komt, anders
-    // herkent Discourse ":code:" niet als emoji.
-    const lead = before && !/\s$/.test(before) ? " " : "";
-    const trail = after.startsWith(" ") ? "" : " ";
-    this.value = `${before}${lead}${text}${trail}${after}`;
+    // Het echte emoji-teken invoegen, zodat het veld meteen de emoji toont.
+    // Alleen eigen forum-emoji hebben geen teken en blijven ":code:"; die
+    // heeft spaties eromheen nodig om herkend te worden.
+    const char = hfEmojiChar(code);
+    let text = char;
+    if (!char) {
+      const lead = before && !/\s$/.test(before) ? " " : "";
+      const trail = after.startsWith(" ") ? "" : " ";
+      text = `${lead}:${code}:${trail}`;
+    }
+    this.value = `${before}${text}${after}`;
     this.error = null;
-    this.pendingCaret =
-      before.length + lead.length + text.length + trail.length;
+    this.pendingCaret = before.length + text.length;
   }
 
   // Het menu zet bij sluiten de focus terug op de emoji-knop; pas daarna
@@ -108,7 +112,7 @@ export default class HfCommentBox extends Component {
       this.value = "";
       this.args.onPosted?.(post);
     } catch (e) {
-      this.error = extractError(
+      this.error = hfErrorMessage(
         e,
         i18n(themePrefix("hf.composer.error_generic"))
       );
