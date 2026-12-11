@@ -43,9 +43,14 @@ li.user-nav__summary,
 .user-nav__preferences-navigation-menu,
 .user-nav__preferences-calendar-subscriptions,
 .user-nav__preferences-apps,
-.user-nav__preferences-interface,
 .pref-data-export,
 .pref-associated-accounts {
+  display: none !important;
+}
+
+// Interface (taalkeuze e.d.): alleen beheerders zien dit tabblad.
+// De class hf-admin zet hf-theme.gjs.
+html:not(.hf-admin) .user-nav__preferences-interface {
   display: none !important;
 }
 
