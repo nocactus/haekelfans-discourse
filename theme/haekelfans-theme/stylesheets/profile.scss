@@ -48,10 +48,13 @@ li.user-nav__summary,
   display: none !important;
 }
 
-// Interface (taalkeuze e.d.): alleen beheerders zien dit tabblad.
-// De class hf-admin zet hf-theme.gjs.
-html:not(.hf-admin) .user-nav__preferences-interface {
-  display: none !important;
+// Security en Interface (taalkeuze e.d.) zijn voor leden verwarrend:
+// alleen beheerders zien deze tabbladen. De class hf-admin zet hf-theme.gjs.
+html:not(.hf-admin) {
+  .user-nav__preferences-security,
+  .user-nav__preferences-interface {
+    display: none !important;
+  }
 }
 
 // Composer-schakelaar (rich text toggle) verbergen

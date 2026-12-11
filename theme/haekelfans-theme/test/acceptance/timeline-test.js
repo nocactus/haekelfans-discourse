@@ -559,24 +559,24 @@ acceptance("Häkelfans | gedeeld concept, platte weergave", function (needs) {
   });
 });
 
-acceptance("Häkelfans | Interface-tabblad, beheerder", function (needs) {
+acceptance("Häkelfans | Security/Interface-tabblad, beheerder", function (needs) {
   needs.user({ admin: true, moderator: true, staff: true });
 
   test("beheerder krijgt de class hf-admin", async function (assert) {
     await visit("/categories");
     assert
       .dom(document.documentElement)
-      .hasClass("hf-admin", "Interface-tabblad blijft zichtbaar voor beheerders");
+      .hasClass("hf-admin", "Security en Interface blijven zichtbaar voor beheerders");
   });
 });
 
-acceptance("Häkelfans | Interface-tabblad, lid", function (needs) {
+acceptance("Häkelfans | Security/Interface-tabblad, lid", function (needs) {
   needs.user({ admin: false, moderator: false, staff: false });
 
   test("lid krijgt de class hf-admin niet", async function (assert) {
     await visit("/categories");
     assert
       .dom(document.documentElement)
-      .doesNotHaveClass("hf-admin", "Interface-tabblad blijft verborgen voor leden");
+      .doesNotHaveClass("hf-admin", "Security en Interface blijven verborgen voor leden");
   });
 });
