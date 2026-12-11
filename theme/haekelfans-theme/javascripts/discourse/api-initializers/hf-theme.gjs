@@ -6,8 +6,8 @@ import { toggleUserMenu } from "../lib/hf-user-menu";
 export default apiInitializer((api) => {
   api.renderInOutlet("before-header-panel", HfNavLinks);
 
-  // Beheerders houden het Interface-tabblad (o.a. taalkeuze) in de
-  // instellingen; voor leden blijft het verborgen (zie profile.scss).
+  // Beheerders houden de tabbladen Security en Interface in de
+  // instellingen; voor leden blijven ze verborgen (zie profile.scss).
   document.documentElement.classList.toggle(
     "hf-admin",
     !!api.getCurrentUser()?.admin
