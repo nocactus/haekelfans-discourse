@@ -1,7 +1,7 @@
 # Status: hf-discourse-theme
 
 Status: actief
-Bijgewerkt: 2026-12-03
+Bijgewerkt: 2026-12-11
 Volgende stap: Timo test de emoji-knop in het reactieveld op een telefoon (smal venster lukte niet in Chrome)
 
 <!--
@@ -11,7 +11,9 @@ De drie regels hierboven worden door dev-overzicht.sh uitgelezen. Houd het forma
 
 ## Waar staat het
 
-- Theme v1.7.7 staat live op club.haekelfans.de (deploy-repo nocactus/haekelfans-theme op `d006b44`, ook zo bijgewerkt in de admin).
+- Theme v1.7.8 staat live op club.haekelfans.de (deploy-repo nocactus/haekelfans-theme op `366374b`, ook zo bijgewerkt in de admin).
+- Het tabblad Interface in de instellingen (o.a. taalkeuze) is alleen zichtbaar voor beheerders: `hf-theme.gjs` zet de class `hf-admin` op `<html>`, `profile.scss` verbergt het tabblad zonder die class. Moderators en leden zien het niet. De site-instelling `allow user locale` moet aan staan om een eigen taal te kunnen kiezen; de standaardtaal blijft Duits.
+- De component "HF aanpassingen" is overbodig: alle regels staan al in het theme of horen bij uitgeschakelde componenten (FKB Pro, TLP Grid, Custom Header Links).
 - Het reactieveld (`HfCommentBox`) heeft een emoji-knop: de emoji-kiezer van Discourse (`discourse/components/emoji-picker`). Gekozen emoji komen als echt teken in het veld (😃, 👋🏻), via de omgedraaide `replacements` uit `pretty-text/emoji/data` (`lib/hf-emoji.js`). De server zet tekens bij het opslaan om naar emoji-afbeeldingen. Eigen forum-emoji hebben geen teken en blijven `:code:`.
 - Foutmeldingen bij plaatsen: een te korte reactie (onder `min_post_length`, live 3) krijgt een eigen melding zonder serververzoek. Andere fouten tonen de melding van de server zonder voorvoegsel (`hfErrorMessage` in `hf-format.js`), ook in de composer. De melding staat onder het tekstveld.
 - Plugin ongewijzigd sinds 1.1.1.
@@ -20,7 +22,7 @@ De drie regels hierboven worden door dev-overzicht.sh uitgelezen. Houd het forma
 - Titel en tekstveld van de composer (nieuw bericht op de tijdlijn) lopen over de volle breedte; het tekstveld is minimaal 8em hoog.
 - De regel met likers en de knoppen "Gefällt mir"/"Reaktion" (`HfSocialActions`) staan op de tijdlijnkaart, in de berichtmodal en op de topic-pagina. Bij een directe link haalt het theme de likers op via core `/post_action_users.json`.
 - Inklapbare blokken (`[details="Titel"] … [/details]`) werken (door Timo gecontroleerd met een echt testbericht): de core-plugin Details staat aan. Het theme geeft ze een eigen opmaak (kader, roze pijltje, vette titel) in berichttekst, kaarttekst, reacties en de composer-preview (`timeline.scss`).
-- Theme-tests draaien automatisch via GitHub Actions in de deploy-repo, bij elke push naar `main` en handmatig via "Run workflow" (`theme/haekelfans-theme/.github/workflows/discourse-theme.yml`, standaard theme-CI van Discourse, nieuwste Discourse-versie). Laatste run: 26/26 geslaagd.
+- Theme-tests draaien automatisch via GitHub Actions in de deploy-repo, bij elke push naar `main` en handmatig via "Run workflow" (`theme/haekelfans-theme/.github/workflows/discourse-theme.yml`, standaard theme-CI van Discourse, nieuwste Discourse-versie). Laatste run: 28/28 geslaagd.
 - Topics die via een directe link in de geneste weergave van Discourse openen, tonen alleen onze kaart; de rest van `.nested-view` is via CSS verborgen.
 
 ## Open beslissingen
@@ -41,6 +43,7 @@ De drie regels hierboven worden door dev-overzicht.sh uitgelezen. Houd het forma
 ## Log
 
 <!-- Nieuwste bovenaan, één regel per sessie. -->
+- 2026-12-11: v1.7.8 (PR #36): tabblad Interface weer zichtbaar voor beheerders (taal per gebruiker), verborgen voor leden. Live; CI 28/28. In Chrome gecontroleerd: tabblad en taalkeuze zichtbaar voor Timo, zonder `hf-admin` verborgen. CSS van "HF aanpassingen" nagelopen: niet meer nodig.
 - 2026-12-03: v1.7.5 (PR #32): emoji-knop in het reactieveld. "Hi" plaatsen mislukte met een algemene melding (te kort, minimum 3 tekens); v1.7.6 (PR #33) gaf een duidelijke melding onder het veld en zette de cursor terug na het kiezen. De CI-run van v1.7.6 faalde op het voorvoegsel van `extractError`; v1.7.7 (PR #34) toont de servermelding zelf en voegt het emoji-teken in i.p.v. `:code:`. Alle drie live; CI 26/26. Gecontroleerd in Chrome op desktop (kiezer, teken, cursor, melding). Smal venster lukte weer niet; Timo test op een telefoon.
 - 2026-11-27: Timo controleerde [details] met een echt bericht: werkt. Theme-tests draaien nu via GitHub Actions (PR #29). De eerste run gaf 19/22. De drie fouten zaten in de tests (Engelse taal in CI, /latest-redirect, theme-CSS niet geladen in tests); gerepareerd in PR #30, nu 22/22.
 - 2026-11-26: v1.7.4 (PR #27): Timo zette de core-plugin Details aan; het inklapbare blok kreeg Häkelfans-opmaak. Live; gecontroleerd in Chrome (desktop, ingevoegd blok in berichttekst en reactie, open en dicht). Nog niet gezien: een echt bericht met [details] op de tijdlijnkaart.
