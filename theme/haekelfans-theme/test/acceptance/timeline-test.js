@@ -558,3 +558,25 @@ acceptance("Häkelfans | gedeeld concept, platte weergave", function (needs) {
       .exists({ count: 1 }, "geen dubbele balk naast die van Discourse");
   });
 });
+
+acceptance("Häkelfans | Interface-tabblad, beheerder", function (needs) {
+  needs.user({ admin: true, moderator: true, staff: true });
+
+  test("beheerder krijgt de class hf-admin", async function (assert) {
+    await visit("/categories");
+    assert
+      .dom(document.documentElement)
+      .hasClass("hf-admin", "Interface-tabblad blijft zichtbaar voor beheerders");
+  });
+});
+
+acceptance("Häkelfans | Interface-tabblad, lid", function (needs) {
+  needs.user({ admin: false, moderator: false, staff: false });
+
+  test("lid krijgt de class hf-admin niet", async function (assert) {
+    await visit("/categories");
+    assert
+      .dom(document.documentElement)
+      .doesNotHaveClass("hf-admin", "Interface-tabblad blijft verborgen voor leden");
+  });
+});

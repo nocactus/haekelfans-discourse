@@ -5,6 +5,14 @@ import { toggleUserMenu } from "../lib/hf-user-menu";
 
 export default apiInitializer((api) => {
   api.renderInOutlet("before-header-panel", HfNavLinks);
+
+  // Beheerders houden het Interface-tabblad (o.a. taalkeuze) in de
+  // instellingen; voor leden blijft het verborgen (zie profile.scss).
+  document.documentElement.classList.toggle(
+    "hf-admin",
+    !!api.getCurrentUser()?.admin
+  );
+
   api.headerIcons.add("hf-bell", HfHeaderBell, { before: "user-menu" });
 
   // Link-preview (onebox) standaard uit; bij bewerken de huidige stand van het bericht.
